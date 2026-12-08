@@ -2,50 +2,142 @@
 // Licensed under the MIT License. See LICENSE.txt in the project root for license information.
 
 using System;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace UnmanagedResult;
 
-public readonly struct Result<TValue, TEnumBackedError, TEnum> : IResult<TValue, TEnumBackedError>
-    where TValue           : unmanaged
-    where TEnumBackedError : unmanaged, IEnumBackedError<TEnum>
-    where TEnum            : unmanaged, Enum
+/// <summary>
+/// Represents a result of operation which can be a actual result or a error code.
+/// </summary>
+/// <typeparam name="T">The type of the result.</typeparam>
+/// <typeparam name="TError">
+/// The type of the error code. Default value must represent the successful result.
+/// </typeparam>
+[StructLayout(LayoutKind.Auto)]
+public readonly struct Result<T, TError>
+    where T : unmanaged
+    where TError : unmanaged, Enum
 {
-    private readonly byte _flags;
-    private readonly TValue _value;
-    private readonly TEnumBackedError _error;
-    public bool IsSuccess => _flags is 0;
-    public TValue Value => IsSuccess ? _value : throw new InvalidOperationException();
-    public TEnumBackedError Error => !IsSuccess ? _error : throw new InvalidOperationException();
+    private readonly T value;
+    private readonly TError errorCode;
 
-    public Result(TValue value)
+    /// <summary>
+    /// Initializes a new successful result.
+    /// </summary>
+    /// <param name="value">The result value.</param>
+    public Result(T value)
     {
-        _value = value;
-        _flags = 0;
+        this.value = value;
     }
 
-    public Result(TEnumBackedError error)
+    /// <summary>
+    /// Initializes a new unsuccessful result.
+    /// </summary>
+    /// <param name="errorCode">The error code.</param>
+    public Result(TError errorCode)
     {
-        _error = error;
-        _flags = 1;
+        Unsafe.SkipInit(out value);
+        this.errorCode = RuntimeHelpers.IsDefault(in errorCode) ?
+            throw new ArgumentOutOfRangeException(nameof(errorCode))
+            :
+            errorCode;
     }
 
-    public static implicit operator Result<TValue, TEnumBackedError, TEnum>(TValue value)
+    /// <summary>
+    /// Indicates whether the result is successful.
+    /// </summary>
+    /// <value>
+    /// <see langword="true"/> if the result is successful;
+    /// otherwise, <see langword="false"/>.
+    /// </value>
+    public bool IsSuccessful => RuntimeHelpers.IsDefault(in errorCode);
+
+    /// <summary>
+    /// Extracts the actual result. Throws if the result represents an error.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The value is unavailable.</exception>
+    public T Value
     {
-        return new(value);
+        get
+        {
+            Validate();
+            return value;
+        }
     }
 
-    public static implicit operator Result<TValue, TEnumBackedError, TEnum>(TEnumBackedError error)
+    /// <summary>
+    /// Returns the value if present; otherwise return default value.
+    /// </summary>
+    /// <returns>The value, if present, otherwise <c>default</c>.</returns>
+    public T ValueOrDefault => value;
+
+    /// <summary>
+    /// Returns the value if present; otherwise return default value.
+    /// </summary>
+    /// <param name="defaultValue">The value to be returned if this result is unsuccessful.</param>
+    /// <returns>The value, if present, otherwise <paramref name="defaultValue"/>.</returns>
+    public T Or(T defaultValue) => IsSuccessful ? value : defaultValue;
+
+    /// <summary>
+    /// Ensures that this result represents a successful operation.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Thrown when this result represents a failure.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [StackTraceHidden]
+    private void Validate()
     {
-        return new(error);
+        if (!IsSuccessful)
+            throw new
+                InvalidOperationException("The value cannot be accessed because the result represents a failure.");
     }
 
-    public static bool operator true(Result<TValue, TEnumBackedError, TEnum> result)
-    {
-        return result.IsSuccess;
-    }
+    /// <summary>
+    /// Returns the value if present; otherwise return default value.
+    /// </summary>
+    /// <param name="result">The result to check.</param>
+    /// <param name="defaultValue">The value to be returned if this result is unsuccessful.</param>
+    /// <returns>The value, if present, otherwise <paramref name="defaultValue"/>.</returns>
+    public static T operator |(in Result<T, TError> result, T defaultValue)
+        => result.Or(defaultValue);
 
-    public static bool operator false(Result<TValue, TEnumBackedError, TEnum> result)
-    {
-        return !result.IsSuccess;
-    }
+    /// <summary>
+    /// Tries to return successful result.
+    /// </summary>
+    /// <param name="x">The first container.</param>
+    /// <param name="y">The second container.</param>
+    /// <returns>The first successful result.</returns>
+    public static Result<T, TError> operator |(in Result<T, TError> x, in Result<T, TError> y)
+        => x.IsSuccessful ? x : y;
+
+    /// <summary>
+    /// Converts value into the result.
+    /// </summary>
+    /// <param name="result">The result to be converted.</param>
+    /// <returns>The result representing <paramref name="result"/> value.</returns>
+    public static implicit operator Result<T, TError>(T result) => new(result);
+
+    /// <summary>
+    /// Extracts actual result.
+    /// </summary>
+    /// <param name="result">The result object.</param>
+    public static explicit operator T(in Result<T, TError> result) => result.Value;
+
+    /// <summary>
+    /// Indicates that both results are successful.
+    /// </summary>
+    /// <param name="left">The first result to check.</param>
+    /// <param name="right">The second result to check.</param>
+    /// <returns><see langword="true"/> if both results are successful; otherwise, <see langword="false"/>.</returns>
+    public static bool operator &(in Result<T, TError> left, in Result<T, TError> right) => left.IsSuccessful && right.IsSuccessful;
+
+    /// <inheritdoc cref="IOptionMonad{T,TSelf}.op_LogicalNot"/>
+    public static bool operator !(in Result<T, TError> result) => !result.IsSuccessful;
+
+    /// <inheritdoc cref="IOptionMonad{T,TSelf}.op_True"/>
+    public static bool operator true(in Result<T, TError> result) => result.IsSuccessful;
+
+    /// <inheritdoc cref="IOptionMonad{T,TSelf}.op_False"/>
+    public static bool operator false(in Result<T, TError> result) => !result;
 }
