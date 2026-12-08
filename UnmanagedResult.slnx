@@ -3,6 +3,6 @@
     <Project Path="src/UnmanagedResult.csproj" />
   </Folder>
   <Folder Name="/Examples/">
-    <Project Path="Examples/Examples.csproj" />
+    <Project Path="Examples/Examples.csproj" DefaultStartup="true" />
   </Folder>
 </Solution>
