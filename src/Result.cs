@@ -105,8 +105,8 @@ public readonly struct Result<T, TError>
     /// <summary>
     /// Tries to return successful result.
     /// </summary>
-    /// <param name="x">The first container.</param>
-    /// <param name="y">The second container.</param>
+    /// <param name="x">The first result.</param>
+    /// <param name="y">The second result.</param>
     /// <returns>The first successful result.</returns>
     public static Result<T, TError> operator |(in Result<T, TError> x, in Result<T, TError> y)
         => x.IsSuccessful ? x : y;
@@ -119,9 +119,11 @@ public readonly struct Result<T, TError>
     public static implicit operator Result<T, TError>(T result) => new(result);
 
     /// <summary>
-    /// Extracts actual result.
+    /// Attempts to extract the value from the result.
     /// </summary>
-    /// <param name="result">The result object.</param>
+    /// <param name="result">The result.</param>
+    /// <returns>The extracted value.</returns>
+    /// <exception cref="InvalidOperationException">The value is unavailable.</exception>
     public static explicit operator T(in Result<T, TError> result) => result.Value;
 
     /// <summary>
@@ -132,12 +134,24 @@ public readonly struct Result<T, TError>
     /// <returns><see langword="true"/> if both results are successful; otherwise, <see langword="false"/>.</returns>
     public static bool operator &(in Result<T, TError> left, in Result<T, TError> right) => left.IsSuccessful && right.IsSuccessful;
 
-    /// <inheritdoc cref="IOptionMonad{T,TSelf}.op_LogicalNot"/>
+    /// <summary>
+    /// Checks whether the result has no value.
+    /// </summary>
+    /// <param name="result">The result to check.</param>
+    /// <returns><see langword="true"/> if this result has no value; otherwise, <see langword="false"/>.</returns>
     public static bool operator !(in Result<T, TError> result) => !result.IsSuccessful;
 
-    /// <inheritdoc cref="IOptionMonad{T,TSelf}.op_True"/>
+    /// <summary>
+    /// Checks whether the result has value.
+    /// </summary>
+    /// <param name="result">The result to check.</param>
+    /// <returns><see langword="true"/> if this result has value; otherwise, <see langword="false"/>.</returns>
     public static bool operator true(in Result<T, TError> result) => result.IsSuccessful;
 
-    /// <inheritdoc cref="IOptionMonad{T,TSelf}.op_False"/>
+    /// <summary>
+    /// Checks whether the result has no value.
+    /// </summary>
+    /// <param name="result">The result to check.</param>
+    /// <returns><see langword="true"/> if this result has no value; otherwise, <see langword="false"/>.</returns>
     public static bool operator false(in Result<T, TError> result) => !result;
 }
