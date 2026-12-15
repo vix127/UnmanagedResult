@@ -6,8 +6,20 @@ name: .NET
 on:
   push:
     branches: [ "main" ]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'UnmanagedResult.slnx'
+      - '.editorconfig'
+      - '.github/workflows/dotnet.yml'
   pull_request:
     branches: [ "main" ]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'UnmanagedResult.slnx'
+      - '.editorconfig'
+      - '.github/workflows/dotnet.yml'
 
 jobs:
   build:
