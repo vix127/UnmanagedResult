@@ -245,6 +245,13 @@ public readonly struct Result<T, TError>
     public static implicit operator Result<T, TError>(T result) => new(result);
 
     /// <summary>
+    /// Returns textual representation of this object.
+    /// </summary>
+    /// <returns>The textual representation of this object.</returns>
+    public override string? ToString()
+        => IsSuccessful ? value.ToString() : errorCode.ToString();
+
+    /// <summary>
     /// Attempts to extract the value from the result.
     /// </summary>
     /// <param name="result">The result.</param>
