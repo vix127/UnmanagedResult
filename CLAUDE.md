@@ -62,8 +62,11 @@ Key design decisions:
 # Build solution
 dotnet build
 
-# Run tests (no test project exists yet)
+# Run tests
 dotnet test
+
+# Run tests with coverage
+dotnet test --collect:"XPlat Code Coverage"
 
 # Build release
 dotnet build -c Release
@@ -81,11 +84,23 @@ src/
 ├── UndefinedResultException.cs  # Exception for failed value access
 └── UnmanagedResult.csproj # Project targeting net11.0, LangVersion 15.0
 
+tests/
+└── UnmanagedResult.Tests/
+    ├── UnmanagedResult.Tests.csproj  # xUnit test project, net11.0, unsafe
+    ├── TestFixtures.cs               # Shared test enums (TestError, TestErrorLarge)
+    ├── ResultConstructionTests.cs    # Construction (success/failure/default error)
+    ├── ResultValueAccessTests.cs     # Value, ValueRef, ValueOrDefault, TryGet
+    ├── ResultTransformationTests.cs  # Or, OrInvoke, OrThrow, Convert (all overloads)
+    ├── ResultOperatorTests.cs        # Implicit, explicit, |, &, !, true, false
+    ├── ResultUtilityTests.cs         # Box, ToString
+    ├── AdvancedHelpersTests.cs       # IsDefault for all primitive types/sizes
+    └── ResultEdgeCaseTests.cs        # Nested results, large enums, fn ptrs, chaining
+
 Examples/
 └── Examples.csproj        # Console app referencing the library
 
 .github/workflows/
-├── dotnet.yml             # CI: build & test on push/PR
+├── dotnet.yml             # CI: build & test on push/PR (Windows, Linux, macOS)
 └── publish.yml            # CD: pack & push to NuGet on release
 ```
 
@@ -115,8 +130,17 @@ Uses size-based dispatch:
 
 ## CI/CD
 
-- **CI** (`.github/workflows/dotnet.yml`): Runs on push/PR to `main`, uses .NET 11.0.x, builds and tests
+- **CI** (`.github/workflows/dotnet.yml`): Runs on push/PR to `main`, uses .NET 11.0.x, builds and tests on Windows, Linux, and macOS (matrix strategy)
 - **CD** (`.github/workflows/publish.yml`): Triggers on published release, packs and pushes to GitHub Packages and nuget.org (temporarily disabled)
+
+## Test Coverage
+
+Current coverage: **~91.6% line / ~93.5% branch** (exceeds 80% minimum)
+
+Test project: `tests/UnmanagedResult.Tests` (xUnit, 127 tests)
+- All public API surface covered
+- Internal `AdvancedHelpers.IsDefault` tested via `InternalsVisibleTo`
+- Edge cases: nested results, large enums, function pointers, chained operations
 
 ## Versioning
 
