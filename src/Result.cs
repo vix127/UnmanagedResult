@@ -145,6 +145,15 @@ public readonly struct Result<T, TError>
         => IsSuccessful ? value : defaultFunc(Error);
 
     /// <summary>
+    /// Gets underlying value or throws an exception.
+    /// </summary>
+    /// <param name="exceptionFactory">The exception factory that accepts the error code.</param>
+    /// <returns>The underlying value.</returns>
+    /// <exception cref="Exception">The result is unsuccessful.</exception>
+    public T OrThrow(Func<TError, Exception> exceptionFactory)
+        => IsSuccessful ? value : throw exceptionFactory(Error);
+
+    /// <summary>
     /// Ensures that this result represents a successful operation.
     /// </summary>
     /// <exception cref="InvalidOperationException">Thrown when this result represents a failure.</exception>
