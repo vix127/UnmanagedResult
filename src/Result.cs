@@ -79,6 +79,17 @@ public readonly struct Result<T, TError>
     public T ValueOrDefault => value;
 
     /// <summary>
+    /// Attempts to extract the value from the result if it is present.
+    /// </summary>
+    /// <param name="result">The extracted value.</param>
+    /// <returns><see langword="true"/> if the value is present; otherwise, <see langword="false"/>.</returns>
+    public bool TryGet(out T result)
+    {
+        result = value;
+        return IsSuccessful;
+    }
+
+    /// <summary>
     /// Returns the value if present; otherwise return default value.
     /// </summary>
     /// <param name="defaultValue">The value to be returned if this result is unsuccessful.</param>
