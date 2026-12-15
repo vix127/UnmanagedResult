@@ -239,18 +239,6 @@ public readonly struct Result<T, TError>
     public static implicit operator Result<T, TError>(T result) => new(result);
 
     /// <summary>
-    /// Converts this result into <see cref="Result{T}"/>.
-    /// </summary>
-    /// <returns>The converted result.</returns>
-    public Result<T> ToResult() => IsSuccessful ? new(value) : new(new UndefinedResultException<TError>(Error));
-
-    /// <summary>
-    /// Converts the result into <see cref="Optional{T}"/>.
-    /// </summary>
-    /// <returns>Option monad representing value in this monad.</returns>
-    public Optional<T> TryGet() => IsSuccessful ? new(value) : Optional<T>.None;
-
-    /// <summary>
     /// Gets boxed representation of the result.
     /// </summary>
     /// <returns>The boxed representation of the result.</returns>
