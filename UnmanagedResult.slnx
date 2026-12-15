@@ -5,4 +5,7 @@
   <Folder Name="/Examples/">
     <Project Path="Examples/Examples.csproj" DefaultStartup="true" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UnmanagedResult.Tests/UnmanagedResult.Tests.csproj" />
+  </Folder>
 </Solution>
