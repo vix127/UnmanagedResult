@@ -55,6 +55,11 @@ public readonly struct Result<T, TError>
     public bool IsSuccessful => RuntimeHelpers.IsDefault(in errorCode);
 
     /// <summary>
+    /// Gets the error code.
+    /// </summary>
+    public TError Error => errorCode;
+
+    /// <summary>
     /// Extracts the actual result. Throws if the result represents an error.
     /// </summary>
     /// <exception cref="InvalidOperationException">The value is unavailable.</exception>
