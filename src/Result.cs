@@ -63,7 +63,7 @@ public readonly struct Result<T, TError>
     /// <summary>
     /// Extracts the actual result. Throws if the result represents an error.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The value is unavailable.</exception>
+    /// <exception cref="UndefinedResultException{TError}">The value is unavailable.</exception>
     public T Value
     {
         get
@@ -77,7 +77,7 @@ public readonly struct Result<T, TError>
     /// Gets a reference to the underlying value.
     /// </summary>
     /// <value>The reference to the result.</value>
-    /// <exception cref="InvalidOperationException">The value is unavailable.</exception>
+    /// <exception cref="UndefinedResultException{TError}">The value is unavailable.</exception>
     [UnscopedRef]
     public ref readonly T ValueRef
     {
@@ -209,14 +209,13 @@ public readonly struct Result<T, TError>
     /// <summary>
     /// Ensures that this result represents a successful operation.
     /// </summary>
-    /// <exception cref="InvalidOperationException">Thrown when this result represents a failure.</exception>
+    /// <exception cref="UndefinedResultException{TError}">Thrown when this result represents a failure.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [StackTraceHidden]
     private void Validate()
     {
         if (!IsSuccessful)
-            throw new
-                InvalidOperationException("The value cannot be accessed because the result represents a failure.");
+            throw new UndefinedResultException<TError>(Error);
     }
 
     /// <summary>
@@ -256,7 +255,7 @@ public readonly struct Result<T, TError>
     /// </summary>
     /// <param name="result">The result.</param>
     /// <returns>The extracted value.</returns>
-    /// <exception cref="InvalidOperationException">The value is unavailable.</exception>
+    /// <exception cref="UndefinedResultException{TError}">The value is unavailable.</exception>
     public static explicit operator T(in Result<T, TError> result) => result.Value;
 
     /// <summary>
