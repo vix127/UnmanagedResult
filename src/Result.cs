@@ -3,6 +3,7 @@
 
 using System;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -69,6 +70,21 @@ public readonly struct Result<T, TError>
         {
             Validate();
             return value;
+        }
+    }
+
+    /// <summary>
+    /// Gets a reference to the underlying value.
+    /// </summary>
+    /// <value>The reference to the result.</value>
+    /// <exception cref="InvalidOperationException">The value is unavailable.</exception>
+    [UnscopedRef]
+    public ref readonly T ValueRef
+    {
+        get
+        {
+            Validate();
+            return ref value;
         }
     }
 
