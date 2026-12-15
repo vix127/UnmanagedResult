@@ -174,6 +174,17 @@ public readonly struct Result<T, TError>
         => IsSuccessful ? new(converter(value)) : new(Error);
 
     /// <summary>
+    /// If successful result is present, apply the provided mapping function. If not,
+    /// forward the error.
+    /// </summary>
+    /// <param name="converter">A mapping function to be applied to the value, if present.</param>
+    /// <typeparam name="TResult">The type of the result of the mapping function.</typeparam>
+    /// <returns>The conversion result.</returns>
+    public Result<TResult, TError> Convert<TResult>(Converter<T, Result<TResult, TError>> converter)
+        where TResult : unmanaged
+        => IsSuccessful ? converter(value) : new(Error);
+
+    /// <summary>
     /// Ensures that this result represents a successful operation.
     /// </summary>
     /// <exception cref="InvalidOperationException">Thrown when this result represents a failure.</exception>
