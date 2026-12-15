@@ -250,6 +250,12 @@ public readonly struct Result<T, TError>
     public Result<T> ToResult() => IsSuccessful ? new(value) : new(new UndefinedResultException<TError>(Error));
 
     /// <summary>
+    /// Converts the result into <see cref="Optional{T}"/>.
+    /// </summary>
+    /// <returns>Option monad representing value in this monad.</returns>
+    public Optional<T> TryGet() => IsSuccessful ? new(value) : Optional<T>.None;
+
+    /// <summary>
     /// Returns textual representation of this object.
     /// </summary>
     /// <returns>The textual representation of this object.</returns>
