@@ -244,6 +244,12 @@ public readonly struct Result<T, TError>
     public static implicit operator Result<T, TError>(T result) => new(result);
 
     /// <summary>
+    /// Converts this result into <see cref="Result{T}"/>.
+    /// </summary>
+    /// <returns>The converted result.</returns>
+    public Result<T> ToResult() => IsSuccessful ? new(value) : new(new UndefinedResultException<TError>(Error));
+
+    /// <summary>
     /// Returns textual representation of this object.
     /// </summary>
     /// <returns>The textual representation of this object.</returns>
