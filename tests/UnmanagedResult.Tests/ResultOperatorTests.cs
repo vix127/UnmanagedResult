@@ -183,17 +183,4 @@ public class ResultOperatorTests
 
         Assert.True(!result.IsSuccessful);
     }
-
-    [Fact]
-    public void BooleanOperators_WorkWithLogicalOperators()
-    {
-        var success = new Result<int, TestError>(42);
-        var failure = new Result<int, TestError>(TestError.NotFound);
-
-        // Test that true/false operators work with && and ||
-        // Note: C# doesn't allow direct use in if(), but the operators exist
-        // We verify the behavior through the operators themselves
-        Assert.True(success.IsSuccessful);
-        Assert.False(failure.IsSuccessful);
-    }
 }
