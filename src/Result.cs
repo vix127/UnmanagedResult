@@ -261,7 +261,7 @@ public readonly struct Result<T, TError>
     /// </summary>
     /// <returns>The textual representation of this object.</returns>
     public override string? ToString()
-        => IsSuccessful ? (value is null ? null : value.ToString()) : errorCode.ToString();
+        => IsSuccessful ? (value?.ToString()) : errorCode.ToString();
 
     /// <summary>
     /// Attempts to extract the value from the result.
