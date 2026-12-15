@@ -137,6 +137,14 @@ public readonly struct Result<T, TError>
         => IsSuccessful ? value : defaultFunc(Error);
 
     /// <summary>
+    /// Returns the value if present; otherwise invoke delegate.
+    /// </summary>
+    /// <param name="defaultFunc">A delegate to be invoked if value is not present.</param>
+    /// <returns>The value, if present, otherwise returned from delegate.</returns>
+    public unsafe T OrInvoke(delegate*<TError, T> defaultFunc)
+        => IsSuccessful ? value : defaultFunc(Error);
+
+    /// <summary>
     /// Ensures that this result represents a successful operation.
     /// </summary>
     /// <exception cref="InvalidOperationException">Thrown when this result represents a failure.</exception>
