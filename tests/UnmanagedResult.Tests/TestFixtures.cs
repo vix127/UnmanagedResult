@@ -14,3 +14,11 @@ public enum TestErrorLarge : ulong
     Error1 = 1,
     Error2 = 2,
 }
+
+public struct TestPoint
+{
+    public int X;
+    public int Y;
+
+    public override string? ToString() => $"({X}, {Y})";
+}

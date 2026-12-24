@@ -11,12 +11,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Core Type: `Result<T, TError>`
 
 A readonly struct (`struct Result<T, TError>`) where:
-- `T` — the success value type (any type, no constraints)
+- `T` — the success value type (`unmanaged` constraint)
 - `TError` — an `unmanaged` enum representing error codes (must have default value = success)
 
 Key design decisions:
 - **Zero allocations** — uses `Unsafe.SkipInit` for error cases, no boxing
 - **Unsafe/ref-based internals** — `AdvancedHelpers.IsDefault<T>` uses `Unsafe` and `Vector` intrinsics to check default values without boxing
+- **Unmanaged value constraint** — `T : unmanaged` keeps the result stack-only and forbids managed references
 - **Error code constraint** — `TError : unmanaged, Enum` ensures stack-only error representation
 - **Default error = success** — `RuntimeHelpers.IsDefault(in errorCode)` determines success
 
@@ -53,7 +54,6 @@ Key design decisions:
 - `!` / `true` / `false` (boolean test)
 
 **Utility:**
-- `Box()` → `Result<object?, TError>` for boxing when needed
 - `ToString()` — returns value.ToString() or errorCode.ToString()
 
 ## Build & Development Commands
@@ -87,12 +87,12 @@ src/
 tests/
 └── UnmanagedResult.Tests/
     ├── UnmanagedResult.Tests.csproj  # xUnit test project, net11.0, unsafe
-    ├── TestFixtures.cs               # Shared test enums (TestError, TestErrorLarge)
+    ├── TestFixtures.cs               # Shared test enums and unmanaged struct (TestError, TestErrorLarge, TestPoint)
     ├── ResultConstructionTests.cs    # Construction (success/failure/default error)
     ├── ResultValueAccessTests.cs     # Value, ValueRef, ValueOrDefault, TryGet
     ├── ResultTransformationTests.cs  # Or, OrInvoke, OrThrow, Convert (all overloads)
     ├── ResultOperatorTests.cs        # Implicit, explicit, |, &, !, true, false
-    ├── ResultUtilityTests.cs         # Box, ToString
+    ├── ResultUtilityTests.cs         # ToString
     ├── AdvancedHelpersTests.cs       # IsDefault for all primitive types/sizes
     └── ResultEdgeCaseTests.cs        # Nested results, large enums, fn ptrs, chaining
 
@@ -141,4 +141,4 @@ xUnit test project: `tests/UnmanagedResult.Tests`
 
 ## Versioning
 
-Version set in `src/UnmanagedResult.csproj`: `<Version>0.2.0</Version>` — bump it before merging to `main` to publish a new version and create the matching `v<Version>` tag and GitHub Release. If the version already exists on nuget.org, the publish/release steps are skipped.
+Version set in `src/UnmanagedResult.csproj`: `<Version>0.3.0</Version>` — bump it before merging to `main` to publish a new version and create the matching `v<Version>` tag and GitHub Release. If the version already exists on nuget.org, the publish/release steps are skipped.

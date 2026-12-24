@@ -16,12 +16,13 @@ public class ResultOperatorTests
     }
 
     [Fact]
-    public void ImplicitOperator_FromNull_CreatesSuccessfulResult()
+    public void ImplicitOperator_FromUnmanagedStruct_CreatesSuccessfulResult()
     {
-        Result<string, TestError> result = null!;
+        var point = new TestPoint { X = 1, Y = 2 };
+        Result<TestPoint, TestError> result = point;
 
         Assert.True(result.IsSuccessful);
-        Assert.Null(result.Value);
+        Assert.Equal(point, result.Value);
     }
 
     [Fact]

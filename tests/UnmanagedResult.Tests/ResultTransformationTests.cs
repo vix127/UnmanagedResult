@@ -23,12 +23,12 @@ public unsafe class ResultTransformationTests
     }
 
     [Fact]
-    public void Or_WithReferenceType_FailedResult_ReturnsProvidedDefault()
+    public void Or_WithUnmanagedStruct_FailedResult_ReturnsProvidedDefault()
     {
-        var defaultObj = new object();
-        var result = new Result<object, TestError>(TestError.NotFound);
+        var defaultPoint = new TestPoint { X = 1, Y = 2 };
+        var result = new Result<TestPoint, TestError>(TestError.NotFound);
 
-        Assert.Same(defaultObj, result.Or(defaultObj));
+        Assert.Equal(defaultPoint, result.Or(defaultPoint));
     }
 
     [Fact]
@@ -146,10 +146,10 @@ public unsafe class ResultTransformationTests
     {
         var result = new Result<int, TestError>(42);
 
-        var converted = result.Convert(x => x.ToString());
+        var converted = result.Convert(x => (long)x * 2);
 
         Assert.True(converted.IsSuccessful);
-        Assert.Equal("42", converted.Value);
+        Assert.Equal(84L, converted.Value);
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public unsafe class ResultTransformationTests
     {
         var result = new Result<int, TestError>(TestError.NotFound);
 
-        var converted = result.Convert(x => x.ToString());
+        var converted = result.Convert(x => (long)x * 2);
 
         Assert.False(converted.IsSuccessful);
         Assert.Equal(TestError.NotFound, converted.Error);
@@ -168,10 +168,10 @@ public unsafe class ResultTransformationTests
     {
         var result = new Result<int, TestError>(42);
 
-        var converted = result.Convert(x => new Result<string, TestError>(x.ToString()));
+        var converted = result.Convert(x => new Result<long, TestError>((long)x * 2));
 
         Assert.True(converted.IsSuccessful);
-        Assert.Equal("42", converted.Value);
+        Assert.Equal(84L, converted.Value);
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public unsafe class ResultTransformationTests
     {
         var result = new Result<int, TestError>(42);
 
-        var converted = result.Convert(x => new Result<string, TestError>(TestError.InvalidInput));
+        var converted = result.Convert(x => new Result<long, TestError>(TestError.InvalidInput));
 
         Assert.False(converted.IsSuccessful);
         Assert.Equal(TestError.InvalidInput, converted.Error);
@@ -190,7 +190,7 @@ public unsafe class ResultTransformationTests
     {
         var result = new Result<int, TestError>(TestError.NotFound);
 
-        var converted = result.Convert(x => new Result<string, TestError>(x.ToString()));
+        var converted = result.Convert(x => new Result<long, TestError>((long)x * 2));
 
         Assert.False(converted.IsSuccessful);
         Assert.Equal(TestError.NotFound, converted.Error);
@@ -201,10 +201,10 @@ public unsafe class ResultTransformationTests
     {
         var result = new Result<int, TestError>(42);
 
-        var converted = result.Convert((delegate*<int, string>)&IntToString);
+        var converted = result.Convert((delegate*<int, long>)&IntToLong);
 
         Assert.True(converted.IsSuccessful);
-        Assert.Equal("42", converted.Value);
+        Assert.Equal(420L, converted.Value);
     }
 
     [Fact]
@@ -212,7 +212,7 @@ public unsafe class ResultTransformationTests
     {
         var result = new Result<int, TestError>(TestError.NotFound);
 
-        var converted = result.Convert((delegate*<int, string>)&IntToString);
+        var converted = result.Convert((delegate*<int, long>)&IntToLong);
 
         Assert.False(converted.IsSuccessful);
         Assert.Equal(TestError.NotFound, converted.Error);
@@ -250,10 +250,10 @@ public unsafe class ResultTransformationTests
         var result = new Result<int, TestError>(42);
 
         // Explicitly specify TResult to avoid ambiguity
-        var converted = result.Convert<string>((delegate*<int, Result<string, TestError>>)&IntToResultString);
+        var converted = result.Convert<long>((delegate*<int, Result<long, TestError>>)&IntToResultLong);
 
         Assert.True(converted.IsSuccessful);
-        Assert.Equal("42", converted.Value);
+        Assert.Equal(420L, converted.Value);
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public unsafe class ResultTransformationTests
     {
         var result = new Result<int, TestError>(42);
 
-        var converted = result.Convert<string>((delegate*<int, Result<string, TestError>>)&IntToFailedResultString);
+        var converted = result.Convert<long>((delegate*<int, Result<long, TestError>>)&IntToFailedResultLong);
 
         Assert.False(converted.IsSuccessful);
         Assert.Equal(TestError.InvalidInput, converted.Error);
@@ -272,7 +272,7 @@ public unsafe class ResultTransformationTests
     {
         var result = new Result<int, TestError>(TestError.NotFound);
 
-        var converted = result.Convert<string>((delegate*<int, Result<string, TestError>>)&IntToResultString);
+        var converted = result.Convert<long>((delegate*<int, Result<long, TestError>>)&IntToResultLong);
 
         Assert.False(converted.IsSuccessful);
         Assert.Equal(TestError.NotFound, converted.Error);
@@ -284,8 +284,8 @@ public unsafe class ResultTransformationTests
     private static Exception ThrowException(TestError error) => new Exception($"Error: {error}");
     private static InvalidOperationException ThrowInvalidOperationException(TestError error) => new InvalidOperationException($"Error: {error}");
 
-    private static string IntToString(int value) => value.ToString();
-    private static Result<string, TestError> IntToResultString(int value) => new(value.ToString());
-    private static Result<string, TestError> IntToFailedResultString(int value) => new(TestError.InvalidInput);
+    private static long IntToLong(int value) => value * 10L;
+    private static Result<long, TestError> IntToResultLong(int value) => new(value * 10L);
+    private static Result<long, TestError> IntToFailedResultLong(int value) => new(TestError.InvalidInput);
     private static int IntToInt(int value) => value;
 }

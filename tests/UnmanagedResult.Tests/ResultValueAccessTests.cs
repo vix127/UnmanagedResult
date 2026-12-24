@@ -58,19 +58,20 @@ public class ResultValueAccessTests
     }
 
     [Fact]
-    public void ValueOrDefault_WithReferenceType_ReturnsNullOnFailure()
+    public void ValueOrDefault_WithUnmanagedStruct_ReturnsValueOnSuccess()
     {
-        var result = new Result<string, TestError>(TestError.NotFound);
+        var point = new TestPoint { X = 1, Y = 2 };
+        var result = new Result<TestPoint, TestError>(point);
 
-        Assert.Null(result.ValueOrDefault);
+        Assert.Equal(point, result.ValueOrDefault);
     }
 
     [Fact]
-    public void ValueOrDefault_WithNullableValueType_ReturnsNullOnFailure()
+    public void ValueOrDefault_WithUnmanagedStruct_ReturnsDefaultOnFailure()
     {
-        var result = new Result<int?, TestError>(TestError.NotFound);
+        var result = new Result<TestPoint, TestError>(TestError.NotFound);
 
-        Assert.Null(result.ValueOrDefault);
+        Assert.Equal(default(TestPoint), result.ValueOrDefault);
     }
 
     [Fact]
@@ -96,25 +97,25 @@ public class ResultValueAccessTests
     }
 
     [Fact]
-    public void TryGet_WithReferenceType_SuccessfulResult_ReturnsValue()
+    public void TryGet_WithUnmanagedStruct_SuccessfulResult_ReturnsValue()
     {
-        var obj = new object();
-        var result = new Result<object, TestError>(obj);
+        var point = new TestPoint { X = 1, Y = 2 };
+        var result = new Result<TestPoint, TestError>(point);
 
         var success = result.TryGet(out var value);
 
         Assert.True(success);
-        Assert.Same(obj, value);
+        Assert.Equal(point, value);
     }
 
     [Fact]
-    public void TryGet_WithReferenceType_FailedResult_ReturnsNull()
+    public void TryGet_WithUnmanagedStruct_FailedResult_ReturnsDefault()
     {
-        var result = new Result<object, TestError>(TestError.NotFound);
+        var result = new Result<TestPoint, TestError>(TestError.NotFound);
 
         var success = result.TryGet(out var value);
 
         Assert.False(success);
-        Assert.Null(value);
+        Assert.Equal(default(TestPoint), value);
     }
 }
