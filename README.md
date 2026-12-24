@@ -117,7 +117,7 @@ if (doubled.IsSuccessful)
 | --- | --- |
 | `new Result<T, TError>(value)` | Creates a successful result. |
 | `new Result<T, TError>(errorCode)` | Creates a failed result. Throws `ArgumentOutOfRangeException` if `errorCode` is the enum's default value. |
-| `(Result<T, TError>)value` | Implicit conversion from `T` to a successful result. |
+| `Result<T, TError> result = value;` | Implicit conversion from `T` to a successful result; cast syntax also works. |
 
 > `default(Result<T, TError>)` is a successful result with `default(T)` as its value.
 
