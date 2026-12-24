@@ -1,13 +1,18 @@
 name: Publish NuGet Package
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   packages: write
   id-token: write
+
+concurrency:
+  group: publish-nuget-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -20,7 +25,27 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.x'
+          dotnet-version: '11.0.x'
+
+      - name: Resolve package version
+        id: version
+        run: |
+          VERSION=$(dotnet msbuild src/UnmanagedResult.csproj -nologo -getProperty:Version -p:Configuration=Release | tr -d '[:space:]')
+          PACKAGE_ID=$(dotnet msbuild src/UnmanagedResult.csproj -nologo -getProperty:PackageId -p:Configuration=Release | tr -d '[:space:]')
+          PACKAGE_ID_LC=$(echo "$PACKAGE_ID" | tr '[:upper:]' '[:lower:]')
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+          EXISTS=$(curl -fsSL "https://api.nuget.org/v3-flatcontainer/$PACKAGE_ID_LC/index.json" 2>/dev/null \
+            | jq -r --arg v "$VERSION" '.versions | index($v) != null' 2>/dev/null || echo false)
+
+          if [ "$EXISTS" = "true" ]; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::$PACKAGE_ID $VERSION is already published on nuget.org. Bump <Version> in src/UnmanagedResult.csproj to release."
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Restore
         run: dotnet restore
@@ -32,13 +57,15 @@ jobs:
         run: dotnet test -c Release --no-build
 
       - name: Pack
-        run: dotnet pack -c Release --no-build --output ./artifacts
+        if: steps.version.outputs.published == 'false'
+        run: dotnet pack src/UnmanagedResult.csproj -c Release --no-build --output ./artifacts
 
       # -------------------------
       # GitHub Packages
       # -------------------------
 
       - name: Publish to GitHub Packages
+        if: steps.version.outputs.published == 'false'
         run: >
           dotnet nuget push
           "./artifacts/*.nupkg"
@@ -51,15 +78,39 @@ jobs:
       # -------------------------
 
       - name: NuGet login
+        if: steps.version.outputs.published == 'false'
         uses: NuGet/login@v1
         id: nuget-login
         with:
           user: ${{ secrets.NUGET_USER }}
 
       - name: Publish to nuget.org
+        if: steps.version.outputs.published == 'false'
         run: >
           dotnet nuget push
           "./artifacts/*.nupkg"
           --source "https://api.nuget.org/v3/index.json"
           --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
           --skip-duplicate
+
+      # -------------------------
+      # GitHub tag & release
+      # -------------------------
+
+      - name: Create GitHub release
+        if: steps.version.outputs.published == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ARGS=()
+          if [[ "$VERSION" == *-* ]]; then
+            ARGS+=(--prerelease)
+          fi
+
+          gh release create "$TAG" ./artifacts/*.nupkg \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes \
+            "${ARGS[@]}"
