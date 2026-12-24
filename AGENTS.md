@@ -4,15 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**UnmanagedResult** is a .NET library providing allocation-free `Result<T, TError>` and `Error` types for high-performance error handling without managed heap allocations. The library targets .NET 11.0 and uses C# 15.0 with unsafe code enabled.
+**UnmanagedResult** is a .NET library providing `IResult<T, TError>`, allocation-free `Result<T, TError>`, and `Error` types for high-performance error handling without managed heap allocations. The library targets .NET 11.0 and uses C# 15.0 with unsafe code enabled.
 
 ## Architecture
 
-### Core Type: `Result<T, TError>`
+### Core Types: `IResult<T, TError>` and `Result<T, TError>`
 
-A readonly struct (`struct Result<T, TError>`) where:
+`IResult<T, TError>` is the public result contract, and `Result<T, TError>` is its readonly struct implementation, where:
 - `T` — the success value type (`unmanaged` constraint)
 - `TError` — an `unmanaged` enum representing error codes (must have default value = success)
+
+`Result<T, TError>` implements `IResult<T, TError>` implicitly. The interface exposes all inspection, value access, fallback, and transformation members; constructors, operators, and the `ToString()` override remain on the struct. Using a `Result<T, TError>` through the interface boxes the struct.
 
 Key design decisions:
 - **Zero allocations** — uses `Unsafe.SkipInit` for error cases, no boxing
@@ -23,6 +25,7 @@ Key design decisions:
 
 ### Supporting Types
 
+- **`IResult<T, TError>`** — public interface implemented by `Result<T, TError>`, exposing the inspection, value access, fallback, and transformation API
 - **`AdvancedHelpers`** — internal unsafe utilities:
   - `IsDefault<T>` — checks if a value is default using size-based branching and vectorized comparison
   - `IsZero` — vectorized zero-check for larger types
@@ -30,6 +33,8 @@ Key design decisions:
 - **`UndefinedResultException<TError>`** — thrown when accessing `Value`/`ValueRef` on failed results
 
 ### Public API Surface
+
+`IResult<T, TError>` exposes all value access and transformation members below. Construction, operators, and `ToString()` remain on `Result<T, TError>`.
 
 **Construction:**
 - `Result(T value)` — success
@@ -79,7 +84,8 @@ dotnet pack -c Release --output ./artifacts
 
 ```
 src/
-├── Result.cs                   # Main Result<T, TError> type
+├── IResult.cs                   # IResult<T, TError> interface
+├── Result.cs                    # Main Result<T, TError> type implementing IResult<T, TError>
 ├── AdvancedHelpers.cs          # Unsafe internals (IsDefault, vectorized zero-check)
 ├── UndefinedResultException.cs # Exception for failed value access
 └── UnmanagedResult.csproj      # Project targeting net11.0, LangVersion 15.0
@@ -93,6 +99,7 @@ tests/
     ├── ResultTransformationTests.cs  # Or, OrInvoke, OrThrow, Convert (all overloads)
     ├── ResultOperatorTests.cs        # Implicit, explicit, |, &, !, true, false
     ├── ResultUtilityTests.cs         # ToString
+    ├── ResultInterfaceTests.cs       # IResult<T, TError> interface dispatch
     ├── AdvancedHelpersTests.cs       # IsDefault for all primitive types/sizes
     └── ResultEdgeCaseTests.cs        # Nested results, large enums, fn ptrs, chaining
 
@@ -124,9 +131,10 @@ Examples/
 
 xUnit test project: `tests/UnmanagedResult.Tests`
 - All public API surface covered
+- `IResult<T, TError>` interface dispatch covered by `ResultInterfaceTests`
 - Internal `AdvancedHelpers.IsDefault` tested via `InternalsVisibleTo`
 - Edge cases: nested results, large enums, function pointers, chained operations
 
 ## Versioning
 
-Version set in `src/UnmanagedResult.csproj`: `<Version>0.3.0</Version>` — bump it before merging to `main` to publish a new version and create the matching `v<Version>` tag and GitHub Release. If the version already exists on nuget.org, the publish/release steps are skipped.
+Version set in `src/UnmanagedResult.csproj`: `<Version>0.4.0</Version>` — bump it before merging to `main` to publish a new version and create the matching `v<Version>` tag and GitHub Release. If the version already exists on nuget.org, the publish/release steps are skipped.

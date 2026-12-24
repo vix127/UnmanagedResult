@@ -14,6 +14,7 @@ Allocation-free `Result<T, TError>` and error types for .NET, designed for high-
 - **Value access without hidden costs** — `Value`, `ref readonly ValueRef`, `ValueOrDefault`, and `TryGet`.
 - **Functional helpers** — `Or`, `OrInvoke`, `OrThrow`, and `Convert`, including function pointer overloads for allocation-free callbacks.
 - **Operator support** — implicit conversion from `T`, explicit conversion to `T`, coalescing (`|`), logical AND (`&`), and boolean context (`!`, `true`, `false`).
+- **Interface abstraction** — `Result<T, TError>` implements `IResult<T, TError>` for code that depends on the result contract rather than the concrete struct.
 - **Focused** — a single library targeting .NET 11.0.
 
 ## Installation
@@ -25,7 +26,7 @@ dotnet add package UnmanagedResult
 Or add a package reference to your project:
 
 ```xml
-<PackageReference Include="UnmanagedResult" Version="0.3.0" />
+<PackageReference Include="UnmanagedResult" Version="0.4.0" />
 ```
 
 ## Quick start
@@ -102,7 +103,13 @@ if (doubled.IsSuccessful)
 
 ## API overview
 
-`Result<T, TError>` requires `T : unmanaged` and `TError : unmanaged, Enum`.
+`Result<T, TError>` requires `T : unmanaged` and `TError : unmanaged, Enum`, and implements `IResult<T, TError>`.
+
+### Interface
+
+`IResult<T, TError>` exposes the inspection, value access, fallback, and transformation members listed below. Constructors and operators remain available only on the concrete `Result<T, TError>` type.
+
+> Casting a `Result<T, TError>` to `IResult<T, TError>` boxes the struct. Use `Result<T, TError>` directly on allocation-sensitive paths.
 
 ### Construction
 
