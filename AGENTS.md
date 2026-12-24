@@ -17,8 +17,8 @@ A readonly struct (`struct Result<T, TError>`) where:
 Key design decisions:
 - **Zero allocations** — uses `Unsafe.SkipInit` for error cases, no boxing
 - **Unsafe/ref-based internals** — `AdvancedHelpers.IsDefault<T>` uses `Unsafe` and `Vector` intrinsics to check default values without boxing
-- **Unmanaged value constraint** — `T : unmanaged` keeps the result stack-only and forbids managed references
-- **Error code constraint** — `TError : unmanaged, Enum` ensures stack-only error representation
+- **Unmanaged value constraint** — `T : unmanaged` guarantees the result contains no managed references
+- **Error code constraint** — `TError : unmanaged, Enum` ensures error codes are unmanaged enum values
 - **Default error = success** — `RuntimeHelpers.IsDefault(in errorCode)` determines success
 
 ### Supporting Types
