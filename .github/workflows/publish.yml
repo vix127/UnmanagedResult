@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: publish-nuget-${{ github.ref }}
+  group: publish-nuget-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
