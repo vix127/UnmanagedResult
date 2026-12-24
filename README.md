@@ -9,7 +9,7 @@ Allocation-free `Result<T, TError>` and error types for .NET, designed for high-
 ## Features
 
 - **Zero allocations** — `Result<T, TError>` is a readonly struct backed by unmanaged value and error types; error paths use `Unsafe.SkipInit` and never box.
-- **Unmanaged values only** — `T : unmanaged` keeps the entire result stack-only: no reference types, nullable value types, or structs containing managed references.
+- **Unmanaged values only** — `T : unmanaged` ensures the result is unmanaged: it contains no managed references, so reference types, nullable value types, and structs with reference fields are not allowed.
 - **Type-safe error codes** — `TError : unmanaged, Enum`, with the enum's default value (`0`) reserved for success.
 - **Value access without hidden costs** — `Value`, `ref readonly ValueRef`, `ValueOrDefault`, and `TryGet`.
 - **Functional helpers** — `Or`, `OrInvoke`, `OrThrow`, and `Convert`, including function pointer overloads for allocation-free callbacks.
@@ -153,7 +153,7 @@ if (doubled.IsSuccessful)
 
 ## Design notes
 
-- **Values must be unmanaged.** `T : unmanaged` accepts primitives, enums, pointers, tuples of unmanaged types, and structs whose fields are all unmanaged — including nested `Result<T, TError>`. Reference types, nullable value types such as `int?`, and structs with reference fields are rejected at compile time.
+- **Values must be unmanaged.** `T : unmanaged` accepts primitives, enums, tuples of unmanaged types, and structs whose fields are all unmanaged — including nested `Result<T, TError>`. Reference types, nullable value types such as `int?`, and structs with reference fields are rejected at compile time.
 - **Error enums must reserve zero for success.** `RuntimeHelpers.IsDefault` determines success, so an error enum member with value `0` represents a successful result and cannot be used to construct a failure.
 - **Failure construction is explicit.** Passing the default error code to the constructor throws `ArgumentOutOfRangeException`.
 - **Unsafe internals are contained.** `Result<T, TError>` uses `Unsafe.SkipInit` for failure values and `System.Runtime.Intrinsics.Vector`-based helpers internally to avoid boxing and unnecessary work.
