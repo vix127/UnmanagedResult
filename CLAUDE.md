@@ -16,3 +16,5 @@ This applies to:
 - Any commit where Claude generated or significantly modified the code
 
 Add this line at the end of the commit message (not in the subject line).
+
+- If Claude was involved in making a change, it should attribute itself in the commit message (e.g. `Co-Authored-By: Claude Code <noreply@anthropic.com>`).
