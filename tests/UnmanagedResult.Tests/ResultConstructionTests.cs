@@ -16,42 +16,31 @@ public class ResultConstructionTests
     }
 
     [Fact]
-    public void SuccessConstructor_WithReferenceType_CreatesSuccessfulResult()
+    public void SuccessConstructor_WithUnmanagedStruct_CreatesSuccessfulResult()
     {
-        var obj = new object();
-        var result = new Result<object, TestError>(obj);
+        var point = new TestPoint { X = 1, Y = 2 };
+        var result = new Result<TestPoint, TestError>(point);
 
         Assert.True(result.IsSuccessful);
-        Assert.Same(obj, result.Value);
+        Assert.Equal(point, result.Value);
     }
 
     [Fact]
-    public void SuccessConstructor_WithNullValue_CreatesSuccessfulResult()
+    public void SuccessConstructor_WithDefaultUnmanagedStruct_CreatesSuccessfulResult()
     {
-        var result = new Result<string, TestError>(null!);
+        var result = new Result<TestPoint, TestError>(default(TestPoint));
 
         Assert.True(result.IsSuccessful);
-        Assert.Null(result.Value);
+        Assert.Equal(default(TestPoint), result.Value);
     }
 
     [Fact]
-    public void SuccessConstructor_WithNullableValueType_CreatesSuccessfulResult()
+    public void SuccessConstructor_WithEnumValue_CreatesSuccessfulResult()
     {
-        int? value = 100;
-        var result = new Result<int?, TestError>(value);
+        var result = new Result<DayOfWeek, TestError>(DayOfWeek.Monday);
 
         Assert.True(result.IsSuccessful);
-        Assert.Equal(100, result.Value);
-    }
-
-    [Fact]
-    public void SuccessConstructor_WithNullNullableValueType_CreatesSuccessfulResult()
-    {
-        int? value = null;
-        var result = new Result<int?, TestError>(value);
-
-        Assert.True(result.IsSuccessful);
-        Assert.Null(result.Value);
+        Assert.Equal(DayOfWeek.Monday, result.Value);
     }
 
     [Fact]

@@ -12,12 +12,13 @@ namespace UnmanagedResult;
 /// <summary>
 /// Represents a result of operation which can be a actual result or a error code.
 /// </summary>
-/// <typeparam name="T">The type of the result.</typeparam>
+/// <typeparam name="T">The type of the result. Must be an unmanaged type.</typeparam>
 /// <typeparam name="TError">
 /// The type of the error code. Default value must represent the successful result.
 /// </typeparam>
 [StructLayout(LayoutKind.Auto)]
 public readonly struct Result<T, TError>
+    where T : unmanaged
     where TError : unmanaged, Enum
 {
     private readonly T value;
@@ -169,6 +170,7 @@ public readonly struct Result<T, TError>
     /// <typeparam name="TResult">The type of the mapping function result.</typeparam>
     /// <returns>The conversion result.</returns>
     public Result<TResult, TError> Convert<TResult>(Converter<T, TResult> converter)
+        where TResult : unmanaged
         => IsSuccessful ? new(converter(value)) : new(Error);
 
     /// <summary>
@@ -179,6 +181,7 @@ public readonly struct Result<T, TError>
     /// <typeparam name="TResult">The type of the result of the mapping function.</typeparam>
     /// <returns>The conversion result.</returns>
     public Result<TResult, TError> Convert<TResult>(Converter<T, Result<TResult, TError>> converter)
+        where TResult : unmanaged
         => IsSuccessful ? converter(value) : new(Error);
 
     /// <summary>
@@ -189,6 +192,7 @@ public readonly struct Result<T, TError>
     /// <typeparam name="TResult">The type of the mapping function result.</typeparam>
     /// <returns>The conversion result.</returns>
     public unsafe Result<TResult, TError> Convert<TResult>(delegate*<T, TResult> converter)
+        where TResult : unmanaged
         => IsSuccessful ? new(converter(value)) : new(Error);
 
     /// <summary>
@@ -199,6 +203,7 @@ public readonly struct Result<T, TError>
     /// <typeparam name="TResult">The type of the result of the mapping function.</typeparam>
     /// <returns>The conversion result.</returns>
     public unsafe Result<TResult, TError> Convert<TResult>(delegate*<T, Result<TResult, TError>> converter)
+        where TResult : unmanaged
         => IsSuccessful ? converter(value) : new(Error);
 
     /// <summary>
@@ -239,17 +244,11 @@ public readonly struct Result<T, TError>
     public static implicit operator Result<T, TError>(T result) => new(result);
 
     /// <summary>
-    /// Gets boxed representation of the result.
-    /// </summary>
-    /// <returns>The boxed representation of the result.</returns>
-    public Result<object?, TError> Box() => IsSuccessful ? new(value) : new(Error);
-
-    /// <summary>
     /// Returns textual representation of this object.
     /// </summary>
     /// <returns>The textual representation of this object.</returns>
     public override string? ToString()
-        => IsSuccessful ? (value?.ToString()) : errorCode.ToString();
+        => IsSuccessful ? value.ToString() : errorCode.ToString();
 
     /// <summary>
     /// Attempts to extract the value from the result.

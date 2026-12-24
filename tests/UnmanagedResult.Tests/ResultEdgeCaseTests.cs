@@ -43,10 +43,10 @@ public unsafe class ResultEdgeCaseTests
         var inner = new Result<int, TestError>(42);
         var outer = new Result<Result<int, TestError>, TestError>(inner);
 
-        var converted = outer.Convert(x => x.Value.ToString());
+        var converted = outer.Convert(x => x.Value * 2L);
 
         Assert.True(converted.IsSuccessful);
-        Assert.Equal("42", converted.Value);
+        Assert.Equal(84L, converted.Value);
     }
 
     [Fact]
@@ -101,11 +101,22 @@ public unsafe class ResultEdgeCaseTests
     [Fact]
     public void ValueTypeWithLargeSize_Works()
     {
-        var large = new LargeValueType { Data = new byte[100] };
+        var large = new LargeValueType
+        {
+            A = 1,
+            B = 2,
+            C = 3,
+            D = 4,
+            E = 5,
+            F = 6,
+            G = 7,
+            H = 8,
+        };
         var result = new Result<LargeValueType, TestError>(large);
 
         Assert.True(result.IsSuccessful);
-        Assert.Equal(100, result.Value.Data.Length);
+        Assert.Equal(1UL, result.Value.A);
+        Assert.Equal(8UL, result.Value.H);
     }
 
     [Fact]
@@ -151,24 +162,6 @@ public unsafe class ResultEdgeCaseTests
     }
 
     [Fact]
-    public void Box_PreservesErrorType()
-    {
-        var result = new Result<int, TestError>(TestError.InvalidInput);
-        var boxed = result.Box();
-
-        Assert.False(boxed.IsSuccessful);
-        Assert.Equal(TestError.InvalidInput, boxed.Error);
-    }
-
-    [Fact]
-    public void ToString_NullValueInSuccess_ReturnsNull()
-    {
-        var result = new Result<string, TestError>(null!);
-
-        Assert.Null(result.ToString());
-    }
-
-    [Fact]
     public void ValueRef_AllowsRefRead()
     {
         var result = new Result<int, TestError>(42);
@@ -183,6 +176,13 @@ public unsafe class ResultEdgeCaseTests
 
     private struct LargeValueType
     {
-        public byte[] Data;
+        public ulong A;
+        public ulong B;
+        public ulong C;
+        public ulong D;
+        public ulong E;
+        public ulong F;
+        public ulong G;
+        public ulong H;
     }
 }
