@@ -115,18 +115,6 @@ Examples/
 - **Fields**: `_camelCase` for private/internal
 - **System directives**: sorted first
 
-## Key Implementation Details
-
-### Default Value Checking (`AdvancedHelpers.IsDefault`)
-
-Uses size-based dispatch:
-- Size 0 → `true`
-- 1 byte → direct byte compare
-- 2 bytes → `ushort` unaligned read
-- 4 bytes → `uint` unaligned read
-- 8 bytes → `ulong` unaligned read
-- Larger → `IsZero` with vectorized `Vector<byte>` comparison when hardware accelerated, falling back to `nuint` chunked reads
-
 ## CI/CD
 
 - **CI** (`.github/workflows/dotnet.yml`): Runs on push/PR to `main`, uses .NET 11.0.x, builds and tests on Windows, Linux, and macOS (matrix strategy)
