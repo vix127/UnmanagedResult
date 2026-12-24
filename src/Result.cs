@@ -17,7 +17,7 @@ namespace UnmanagedResult;
 /// The type of the error code. Default value must represent the successful result.
 /// </typeparam>
 [StructLayout(LayoutKind.Auto)]
-public readonly struct Result<T, TError>
+public readonly struct Result<T, TError> : IResult<T, TError>
     where T : unmanaged
     where TError : unmanaged, Enum
 {
