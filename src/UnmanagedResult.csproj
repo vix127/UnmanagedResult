@@ -22,6 +22,7 @@
 		<Copyright>Copyright © 2026 Viktor Stojanović</Copyright>
 		<PackageTags>result;result-type;error-handling;unmanaged;allocation-free;zero-allocation;performance;dotnet</PackageTags>
 		<PackageLicenseFile>LICENSE</PackageLicenseFile>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<Description>
 			Allocation-free Result and Error types for .NET, designed for high-performance error handling without managed heap allocations.
 		</Description>
@@ -29,6 +30,7 @@
 
 	<ItemGroup>
 		<None Include="../LICENSE" Pack="true" PackagePath=""/>
+		<None Include="../README.md" Pack="true" PackagePath=""/>
 	</ItemGroup>
 
 </Project>
