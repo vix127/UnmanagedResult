@@ -130,7 +130,7 @@ Uses size-based dispatch:
 ## CI/CD
 
 - **CI** (`.github/workflows/dotnet.yml`): Runs on push/PR to `main`, uses .NET 11.0.x, builds and tests on Windows, Linux, and macOS (matrix strategy)
-- **CD** (`.github/workflows/publish.yml`): Triggers on published release, packs and pushes to GitHub Packages and nuget.org (temporarily disabled)
+- **CD** (`.github/workflows/publish.yml`): Triggers on push to `main` (and `workflow_dispatch`), runs tests, packs `src/UnmanagedResult.csproj`, pushes to GitHub Packages and nuget.org, then creates tag `v<Version>` and a GitHub Release with auto-generated notes. If `<Version>` is already on nuget.org, publish and release steps are skipped.
 
 ## Test Coverage
 
@@ -141,4 +141,4 @@ xUnit test project: `tests/UnmanagedResult.Tests`
 
 ## Versioning
 
-Version set in `src/UnmanagedResult.csproj`: `<Version>0.1.0</Version>` — update before packing releases.
+Version set in `src/UnmanagedResult.csproj`: `<Version>0.2.0</Version>` — bump it before merging to `main` to publish a new version and create the matching `v<Version>` tag and GitHub Release. If the version already exists on nuget.org, the publish/release steps are skipped.
