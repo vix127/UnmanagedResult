@@ -8,7 +8,8 @@ Allocation-free `Result<T, TError>` and error types for .NET, designed for high-
 
 ## Features
 
-- **Zero allocations** — `Result<T, TError>` is a readonly struct backed by an unmanaged error enum; error paths use `Unsafe.SkipInit` and never box.
+- **Zero allocations** — `Result<T, TError>` is a readonly struct backed by unmanaged value and error types; error paths use `Unsafe.SkipInit` and never box.
+- **Unmanaged values only** — `T : unmanaged` keeps the entire result stack-only: no reference types, nullable value types, or structs containing managed references.
 - **Type-safe error codes** — `TError : unmanaged, Enum`, with the enum's default value (`0`) reserved for success.
 - **Value access without hidden costs** — `Value`, `ref readonly ValueRef`, `ValueOrDefault`, and `TryGet`.
 - **Functional helpers** — `Or`, `OrInvoke`, `OrThrow`, and `Convert`, including function pointer overloads for allocation-free callbacks.
@@ -24,7 +25,7 @@ dotnet add package UnmanagedResult
 Or add a package reference to your project:
 
 ```xml
-<PackageReference Include="UnmanagedResult" Version="0.2.0" />
+<PackageReference Include="UnmanagedResult" Version="0.3.0" />
 ```
 
 ## Quick start
@@ -91,15 +92,17 @@ catch (UndefinedResultException<ParseError> ex)
     Console.WriteLine(ex.ErrorCode); // InvalidNumber
 }
 
-// Convert the success value and forward the error unchanged
-var asText = parsed.Convert(n => n.ToString());
-if (asText.IsSuccessful)
+// Convert the success value (TResult must also be unmanaged) and forward the error unchanged
+var doubled = parsed.Convert(n => n * 2L);
+if (doubled.IsSuccessful)
 {
-    Console.WriteLine(asText.Value); // "42"
+    Console.WriteLine(doubled.Value); // 84
 }
 ```
 
 ## API overview
+
+`Result<T, TError>` requires `T : unmanaged` and `TError : unmanaged, Enum`.
 
 ### Construction
 
@@ -132,10 +135,9 @@ if (asText.IsSuccessful)
 | `OrInvoke(delegate*<T>)` / `OrInvoke(delegate*<TError, T>)` | Function pointer overloads that avoid delegate allocation. |
 | `OrThrow(Func<TError, Exception>)` | Returns the value on success, otherwise throws the produced exception. |
 | `OrThrow(delegate*<TError, Exception>)` | Function pointer overload of `OrThrow`. |
-| `Convert<TResult>(Converter<T, TResult>)` | Maps the value on success; forwards the error on failure. |
+| `Convert<TResult>(Converter<T, TResult>)` | Maps the success value to an unmanaged `TResult`; forwards the error on failure. |
 | `Convert<TResult>(Converter<T, Result<TResult, TError>>)` | Maps to another result; short-circuits on failure. |
-| Function pointer `Convert` overloads | Allocation-free mapping equivalents. |
-| `Box()` | Returns `Result<object?, TError>` with a boxed value. |
+| Function pointer `Convert` overloads | Allocation-free mapping equivalents; `TResult` must be unmanaged. |
 | `ToString()` | Returns the value's string on success, otherwise the error code's name. |
 
 ### Operators
@@ -151,6 +153,7 @@ if (asText.IsSuccessful)
 
 ## Design notes
 
+- **Values must be unmanaged.** `T : unmanaged` accepts primitives, enums, pointers, tuples of unmanaged types, and structs whose fields are all unmanaged — including nested `Result<T, TError>`. Reference types, nullable value types such as `int?`, and structs with reference fields are rejected at compile time.
 - **Error enums must reserve zero for success.** `RuntimeHelpers.IsDefault` determines success, so an error enum member with value `0` represents a successful result and cannot be used to construct a failure.
 - **Failure construction is explicit.** Passing the default error code to the constructor throws `ArgumentOutOfRangeException`.
 - **Unsafe internals are contained.** `Result<T, TError>` uses `Unsafe.SkipInit` for failure values and `System.Runtime.Intrinsics.Vector`-based helpers internally to avoid boxing and unnecessary work.
@@ -158,6 +161,7 @@ if (asText.IsSuccessful)
 ## Requirements
 
 - .NET 11.0 SDK/runtime (the package targets `net11.0`)
+- The success value type `T` and conversion result `TResult` must be unmanaged types
 - Consuming the `delegate*` (function pointer) overloads requires `AllowUnsafeBlocks` in the consuming project
 
 ## Building and testing
